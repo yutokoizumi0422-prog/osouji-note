@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>おそうじノート - 夫婦共有掃除管理</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --primary: #2b7a78;
+      --primary-light: #def2f1;
+      --primary-dark: #17252a;
+      --accent: #e07a5f;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .user-badge {
+      background: rgba(255,255,255,0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-header {
+      background: #fff;
+      color: var(--primary-dark);
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .progress-box {
+      margin-top: 10px;
+      background: rgba(255,255,255,0.16);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-bottom: 5px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: #a7f3d0;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .login-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      margin-top: 32px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .login-card h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+      color: var(--primary-dark);
+    }
+
+    .login-card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .btn-google {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      max-width: 280px;
+      margin-top: 10px;
+      box-shadow: 0 2px 6px rgba(43,122,120,0.3);
+    }
+    .error-banner {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      margin-bottom: 12px;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 16px 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+    }
+
+    .chip-btn {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .task-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      border-left: 5px solid var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .task-card.holiday {
+      border-left-color: var(--accent);
+    }
+
+    .task-card.overdue {
+      border-left-color: var(--danger);
+      background: #fffafa;
+    }
+
+    .task-card.reserve {
+      border-left-color: var(--warn);
+      background: #fffdf7;
+    }
+
+    .task-card.upcoming {
+      border-left-color: #9ca3af;
+    }
+
+    .task-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 5px;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .badge.holiday {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+    .badge.freq {
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+
+    .badge.sat {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .badge.status-overdue {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .badge.status-reserve {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .badge.status-today {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .task-name {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 4px;
+      word-break: break-word;
+    }
+
+    .task-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .task-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-done {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-done.holiday {
+      background: var(--accent);
+    }
+
+    .btn-sub {
+      background: #f3f4f6;
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .card-box {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .form-group {
+      margin-bottom: 11px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--primary-dark);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      padding: 4px 0;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+    .btn-primary-full {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary-full.holiday {
+      background: var(--accent);
+    }
+
+    .btn-outline-full {
+      width: 100%;
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-outline-full.holiday {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .history-item {
+      background: var(--card);
+      border-radius: 11px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 0 max(6px, env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .nav-btn.active.holiday {
+      color: var(--accent);
+    }
+
+    .nav-icon {
+      font-size: 1.15rem;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 24px 12px;
+      background: var(--card);
+      border-radius: var(--radius);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(23, 37, 42, 0.92);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-top">
+    <h1 class="app-title">🧹 おそうじノート</h1>
+    <div class="user-area" id="userArea" style="display:none;">
+      <span class="user-badge" id="userName">読み込み中</span>
+      <button class="btn-header" id="logoutBtn">ログアウト</button>
+    </div>
+  </div>
+  <div class="progress-box" id="progressBox" style="display:none;">
+    <div class="progress-label">
+      <span id="progressText">今週の達成状況: 0 / 0 件</span>
+      <span id="progressPercent">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="error-banner" id="errorBanner"></div>
+
+  <!-- 未ログイン画面 -->
+  <section id="loginView" class="login-card">
+    <h2>夫婦で共有するおそうじノート</h2>
+    <p>Googleアカウントでログインすると、掃除の予定・次回自動計算・完了履歴を夫婦のスマホでリアルタイムに共有できます。</p>
+    <button class="btn-google" id="loginBtn">Googleでログイン</button>
+  </section>
+
+  <!-- ログイン後メイン画面 -->
+  <div id="appView" class="hidden">
+
+    <!-- タブ1: 今週・直近の予定 -->
+    <section id="tabSchedule">
+      <div class="section-title">
+        <span>📅 今週・直近の掃除予定</span>
+        <span id="todayLabel" style="font-weight:400;"></span>
+      </div>
+      <div id="scheduleList"></div>
+    </section>
+
+    <!-- タブ2: 大型連休（別管理） -->
+    <section id="tabHoliday" class="hidden">
+      <div class="section-title">
+        <span>🏖️ 大型連休おそうじ（別管理）</span>
+        <span id="holidaySummaryLabel" style="font-weight:400;">0 / 0 完了</span>
+      </div>
+
+      <div class="filter-row" id="holidayFilterRow">
+        <button type="button" class="chip-btn active" data-period="all">すべて</button>
+        <button type="button" class="chip-btn" data-period="gw">GW</button>
+        <button type="button" class="chip-btn" data-period="obon">お盆</button>
+        <button type="button" class="chip-btn" data-period="yearend">年末年始</button>
+        <button type="button" class="chip-btn" data-period="other">その他連休</button>
+      </div>
+
+      <div class="card-box">
+        <div class="section-title" style="margin-top:0;">
+          <span id="holidayFormTitle">➕ 大型連休タスクを追加</span>
+          <button type="button" class="btn-sub hidden" id="cancelHolidayEditBtn">編集をやめる</button>
+        </div>
+        <form id="holidayForm">
+          <input type="hidden" id="editHolidayId" />
+          <div class="form-group">
+            <label for="holidayName">連休にやりたい掃除内容</label>
+            <input type="text" id="holidayName" class="form-control" placeholder="例：換気扇・レンジフードのつけ置き洗い" required />
+          </div>
+          <div class="form-group">
+            <label for="holidayPeriod">対象の大型連休</label>
+            <select id="holidayPeriod" class="form-control">
+              <option value="gw">GW</option>
+              <option value="obon">お盆</option>
+              <option value="yearend" selected>年末年始</option>
+              <option value="other">その他連休</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="holidayArea">エリア（部屋）</label>
+            <select id="holidayArea" class="form-control">
+              <option value="キッチン">キッチン</option>
+              <option value="お風呂・洗面">お風呂・洗面</option>
+              <option value="トイレ">トイレ</option>
+              <option value="リビング・寝室">リビング・寝室</option>
+              <option value="玄関・ベランダ">玄関・ベランダ</option>
+              <option value="家電・その他">家電・その他</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="holidayTargetDate">目標日（任意）</label>
+            <input type="date" id="holidayTargetDate" class="form-control" />
+          </div>
+          <button type="submit" class="btn-primary-full holiday" id="saveHolidayBtn">連休タスクを保存する</button>
+        </form>
+        <button type="button" class="btn-outline-full holiday" id="seedHolidayBtn">定番の大型連休リストを一括追加</button>
+      </div>
+
+      <div id="holidayTaskList"></div>
+    </section>
+
+    <!-- タブ3: 全リスト・追加 -->
+    <section id="tabManage" class="hidden">
+      <div class="card-box">
+        <div class="section-title" style="margin-top:0;">
+          <span id="formTitle">➕ 新しい掃除タスクを追加</span>
+          <button type="button" class="btn-sub hidden" id="cancelEditBtn">編集をやめる</button>
+        </div>
+        <form id="taskForm">
+          <input type="hidden" id="editTaskId" />
+          <div class="form-group">
+            <label for="taskName">掃除場所・内容</label>
+            <input type="text" id="taskName" class="form-control" placeholder="例：お風呂の排水口掃除" required />
+          </div>
+          <div class="form-group">
+            <label for="taskArea">エリア（部屋）</label>
+            <select id="taskArea" class="form-control">
+              <option value="キッチン">キッチン</option>
+              <option value="お風呂・洗面">お風呂・洗面</option>
+              <option value="トイレ">トイレ</option>
+              <option value="リビング・寝室">リビング・寝室</option>
+              <option value="玄関・ベランダ">玄関・ベランダ</option>
+              <option value="家電・その他">家電・その他</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="taskFreq">掃除頻度（自動計算の基準）</label>
+            <select id="taskFreq" class="form-control">
+              <option value="weekly">毎週（1週間ごと）</option>
+              <option value="biweekly">隔週（2週間ごと）</option>
+              <option value="monthly" selected>毎月（1ヶ月ごと）</option>
+              <option value="quarterly">3ヶ月ごと（季節ごと）</option>
+              <option value="halfyear">半年ごと</option>
+              <option value="yearly">毎年（1年ごと）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="taskNextDate">次回予定日（空欄なら直近の土曜に自動設定）</label>
+            <input type="date" id="taskNextDate" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="checkbox-row">
+              <input type="checkbox" id="taskSaturdayRule" checked />
+              <span>土曜基本（日曜を予備日として扱う）</span>
+            </label>
+          </div>
+          <button type="submit" class="btn-primary-full" id="saveTaskBtn">この内容で保存する</button>
+        </form>
+        <button type="button" class="btn-outline-full" id="seedBtn">初期の定番おそうじリストを一括追加</button>
+      </div>
+
+      <div class="section-title">
+        <span>📋 登録済みの全掃除リスト</span>
+        <span id="totalCountLabel">0件</span>
+      </div>
+      <div id="allTaskList"></div>
+    </section>
+
+    <!-- タブ4: 完了履歴 -->
+    <section id="tabHistory" class="hidden">
+      <div class="section-title">
+        <span>✅ 最近の完了履歴（最新50件）</span>
+      </div>
+      <div id="historyList"></div>
+    </section>
+
+  </div>
+</main>
+<nav class="bottom-nav hidden" id="bottomNav">
+  <button class="nav-btn active" data-tab="tabSchedule">
+    <span class="nav-icon">🗓️</span>
+    <span>今週の予定</span>
+  </button>
+  <button class="nav-btn" data-tab="tabHoliday">
+    <span class="nav-icon">🏖️</span>
+    <span>大型連休</span>
+  </button>
+  <button class="nav-btn" data-tab="tabManage">
+    <span class="nav-icon">📝</span>
+    <span>リスト・追加</span>
+  </button>
+  <button class="nav-btn" data-tab="tabHistory">
+    <span class="nav-icon">✨</span>
+    <span>完了履歴</span>
+  </button>
+</nav>
+
+<div id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    onSnapshot,
+    setDoc
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBdfh_h1ACzF3OTvXXdNhYGdBcVd3ngCa4",
+    authDomain: "osouki-b2a32.firebaseapp.com",
+    projectId: "osouki-b2a32",
+    storageBucket: "osouki-b2a32.firebasestorage.app",
+    messagingSenderId: "661922505217",
+    appId: "1:661922505217:web:e5dcf91cbd5aa12ea2d600",
+    measurementId: "G-NMQ1FG5B54"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+  const sharedDocRef = doc(db, "osouji_shared", "main");
+
+  let currentUser = null;
+  let unsubscribeDoc = null;
+  let appData = { tasks: [], holidayTasks: [], history: [] };
+  let activeHolidayPeriod = "all";
+
+  const FREQ_LABELS = {
+    weekly: "毎週",
+    biweekly: "隔週",
+    monthly: "毎月",
+    quarterly: "3ヶ月ごと",
+    halfyear: "半年ごと",
+    yearly: "毎年"
+  };
+
+  const HOLIDAY_PERIOD_LABELS = {
+    gw: "GW",
+    obon: "お盆",
+    yearend: "年末年始",
+    other: "その他連休"
+  };
+
+  function formatDateStr(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function parseDateStr(str) {
+    const [y, m, d] = str.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function formatDisplayDate(str) {
+    if (!str) return "未設定";
+    const d = parseDateStr(str);
+    const weeks = ["日", "月", "火", "水", "木", "金", "土"];
+    return `${d.getMonth() + 1}/${d.getDate()}(${weeks[d.getDay()]})`;
+  }
+
+  function snapToSaturday(date) {
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const day = d.getDay();
+    const diff = (6 - day + 7) % 7;
+    d.setDate(d.getDate() + diff);
+    return d;
+  }
+
+  function calculateNextDueDate(baseDate, freq, useSaturdayRule) {
+    const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+    switch (freq) {
+      case "weekly": d.setDate(d.getDate() + 7); break;
+      case "biweekly": d.setDate(d.getDate() + 14); break;
+      case "monthly": d.setMonth(d.getMonth() + 1); break;
+      case "quarterly": d.setMonth(d.getMonth() + 3); break;
+      case "halfyear": d.setMonth(d.getMonth() + 6); break;
+      case "yearly": d.setFullYear(d.getFullYear() + 1); break;
+      default: d.setDate(d.getDate() + 7);
+    }
+    if (useSaturdayRule) {
+      const day = d.getDay();
+      if (day === 0) d.setDate(d.getDate() - 1);
+      else if (day !== 6) d.setDate(d.getDate() + (6 - day));
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (d <= today) d.setDate(d.getDate() + 7);
+    }
+    return formatDateStr(d);
+  }
+
+  function getTaskStatus(task) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const due = parseDateStr(task.nextDueDate);
+    const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
+    if (diffDays < 0) {
+      if (task.saturdayRule && diffDays === -1 && due.getDay() === 6) {
+        return { code: "reserve", label: "日曜予備日（本日まで）", priority: 1 };
+      }
+      return { code: "overdue", label: `${Math.abs(diffDays)}日超過`, priority: 0 };
+    }
+    if (diffDays === 0) return { code: "today", label: "今日が予定日", priority: 1 };
+    if (diffDays <= 6) return { code: "thisweek", label: `あと${diffDays}日（今週）`, priority: 2 };
+    return { code: "upcoming", label: `あと${diffDays}日`, priority: 3 };
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  function showError(msg) {
+    const el = document.getElementById("errorBanner");
+    if (!msg) { el.style.display = "none"; return; }
+    el.textContent = msg;
+    el.style.display = "block";
+  }
+
+  async function saveSharedData() {
+    try {
+      await setDoc(sharedDocRef, {
+        tasks: appData.tasks,
+        holidayTasks: appData.holidayTasks,
+        history: appData.history.slice(0, 50),
+        updatedAt: new Date().toISOString()
+      });
+    } catch (err) {
+      console.error(err);
+      showError("データの保存に失敗しました: " + err.message);
+    }
+  }
+  document.getElementById("loginBtn").addEventListener("click", async () => {
+    showError("");
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (err) {
+      console.error(err);
+      showError("ログインエラー: " + err.message + "（※ローカルファイル直開きではなく、公開URLまたは承認済みドメインから開いてください）");
+    }
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    if (unsubscribeDoc) unsubscribeDoc();
+    await signOut(auth);
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    const loginView = document.getElementById("loginView");
+    const appView = document.getElementById("appView");
+    const bottomNav = document.getElementById("bottomNav");
+    const userArea = document.getElementById("userArea");
+    const progressBox = document.getElementById("progressBox");
+
+    if (user) {
+      loginView.classList.add("hidden");
+      appView.classList.remove("hidden");
+      bottomNav.classList.remove("hidden");
+      userArea.style.display = "flex";
+      progressBox.style.display = "block";
+      document.getElementById("userName").textContent = user.displayName || user.email;
+      document.getElementById("todayLabel").textContent = "今日: " + formatDisplayDate(formatDateStr(new Date()));
+
+      unsubscribeDoc = onSnapshot(sharedDocRef, (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          appData.tasks = Array.isArray(data.tasks) ? data.tasks : [];
+          appData.holidayTasks = Array.isArray(data.holidayTasks) ? data.holidayTasks : [];
+          appData.history = Array.isArray(data.history) ? data.history : [];
+        } else {
+          appData = { tasks: [], holidayTasks: [], history: [] };
+        }
+        renderAll();
+      }, (err) => {
+        console.error(err);
+        showError("データ同期エラー: " + err.message);
+      });
+    } else {
+      loginView.classList.remove("hidden");
+      appView.classList.add("hidden");
+      bottomNav.classList.add("hidden");
+      userArea.style.display = "none";
+      progressBox.style.display = "none";
+    }
+  });
+
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.remove("active");
+        b.classList.remove("holiday");
+      });
+      btn.classList.add("active");
+      const target = btn.dataset.tab;
+      if (target === "tabHoliday") btn.classList.add("holiday");
+      ["tabSchedule", "tabHoliday", "tabManage", "tabHistory"].forEach((id) => {
+        document.getElementById(id).classList.toggle("hidden", id !== target);
+      });
+    });
+  });
+
+  document.querySelectorAll("#holidayFilterRow .chip-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#holidayFilterRow .chip-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeHolidayPeriod = btn.dataset.period;
+      renderHolidayList();
+    });
+  });
+
+  window.completeHolidayTask = async function(taskId) {
+    const idx = appData.holidayTasks.findIndex((t) => t.id === taskId);
+    if (idx === -1) return;
+    const task = appData.holidayTasks[idx];
+    const todayStr = formatDateStr(new Date());
+    const userLabel = currentUser.displayName || currentUser.email;
+
+    appData.holidayTasks[idx] = {
+      ...task,
+      completed: true,
+      lastDoneDate: todayStr,
+      lastDoneBy: userLabel
+    };
+    appData.history.unshift({
+      id: Date.now().toString(),
+      taskName: `【大型連休:${HOLIDAY_PERIOD_LABELS[task.period] || "連休"}】${task.name}`,
+      area: task.area,
+      doneDate: todayStr,
+      doneBy: userLabel,
+      nextDueDate: "次の連休まで保留"
+    });
+    await saveSharedData();
+    showToast(`連休タスク「${task.name}」完了！`);
+  };
+
+  window.reopenHolidayTask = async function(taskId) {
+    const idx = appData.holidayTasks.findIndex((t) => t.id === taskId);
+    if (idx === -1) return;
+    appData.holidayTasks[idx] = {
+      ...appData.holidayTasks[idx],
+      completed: false
+    };
+    await saveSharedData();
+    showToast("未完了に戻しました");
+  };
+
+  window.editHolidayTask = function(taskId) {
+    const task = appData.holidayTasks.find((t) => t.id === taskId);
+    if (!task) return;
+    document.getElementById("editHolidayId").value = task.id;
+    document.getElementById("holidayName").value = task.name;
+    document.getElementById("holidayPeriod").value = task.period || "other";
+    document.getElementById("holidayArea").value = task.area;
+    document.getElementById("holidayTargetDate").value = task.targetDate || "";
+    document.getElementById("holidayFormTitle").textContent = "✏️ 連休タスクを編集";
+    document.getElementById("saveHolidayBtn").textContent = "変更を保存する";
+    document.getElementById("cancelHolidayEditBtn").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  document.getElementById("cancelHolidayEditBtn").addEventListener("click", resetHolidayForm);
+
+  function resetHolidayForm() {
+    document.getElementById("holidayForm").reset();
+    document.getElementById("editHolidayId").value = "";
+    document.getElementById("holidayFormTitle").textContent = "➕ 大型連休タスクを追加";
+    document.getElementById("saveHolidayBtn").textContent = "連休タスクを保存する";
+    document.getElementById("cancelHolidayEditBtn").classList.add("hidden");
+  }
+
+  window.deleteHolidayTask = async function(taskId) {
+    const task = appData.holidayTasks.find((t) => t.id === taskId);
+    if (!task) return;
+    if (!confirm(`連休タスク「${task.name}」を削除しますか？`)) return;
+    appData.holidayTasks = appData.holidayTasks.filter((t) => t.id !== taskId);
+    await saveSharedData();
+    showToast("削除しました");
+  };
+
+  document.getElementById("holidayForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const editId = document.getElementById("editHolidayId").value;
+    const name = document.getElementById("holidayName").value.trim();
+    const period = document.getElementById("holidayPeriod").value;
+    const area = document.getElementById("holidayArea").value;
+    const targetDate = document.getElementById("holidayTargetDate").value || null;
+
+    if (editId) {
+      const idx = appData.holidayTasks.findIndex((t) => t.id === editId);
+      if (idx !== -1) {
+        appData.holidayTasks[idx] = { ...appData.holidayTasks[idx], name, period, area, targetDate };
+      }
+      showToast("連休タスクを更新しました");
+    } else {
+      appData.holidayTasks.push({
+        id: "hol_" + Date.now(),
+        name, period, area, targetDate,
+        completed: false,
+        lastDoneDate: null,
+        lastDoneBy: null
+      });
+      showToast("連休タスクを追加しました");
+    }
+    resetHolidayForm();
+    await saveSharedData();
+  });
+
+  document.getElementById("seedHolidayBtn").addEventListener("click", async () => {
+    if (appData.holidayTasks.length > 0 && !confirm("現在の大型連休リストに定番タスクを追加しますか？")) return;
+    const samples = [
+      { name: "換気扇・レンジフードのつけ置き洗い", area: "キッチン", period: "yearend" },
+      { name: "窓ガラス・サッシ・網戸の丸洗い", area: "リビング・寝室", period: "yearend" },
+      { name: "エアコン内部・ルーバーの拭き掃除", area: "家電・その他", period: "gw" },
+      { name: "ベランダ・玄関タイルの高圧洗浄／デッキブラシ", area: "玄関・ベランダ", period: "gw" },
+      { name: "冷蔵庫の上・奥・パッキンの拭き掃除", area: "キッチン", period: "obon" },
+      { name: "クローゼット・押し入れの換気＆整理", area: "リビング・寝室", period: "obon" }
+    ];
+    samples.forEach((s, i) => {
+      appData.holidayTasks.push({
+        id: "hol_seed_" + Date.now() + "_" + i,
+        name: s.name, area: s.area, period: s.period, targetDate: null,
+        completed: false, lastDoneDate: null, lastDoneBy: null
+      });
+    });
+    await saveSharedData();
+    showToast("定番の大型連休リストを追加しました！");
+  });
+
+  window.completeTask = async function(taskId) {
+    const idx = appData.tasks.findIndex((t) => t.id === taskId);
+    if (idx === -1) return;
+    const task = appData.tasks[idx];
+    const today = new Date();
+    const todayStr = formatDateStr(today);
+    const nextDate = calculateNextDueDate(today, task.freq, task.saturdayRule);
+
+    appData.tasks[idx] = {
+      ...task,
+      lastDoneDate: todayStr,
+      lastDoneBy: currentUser.displayName || currentUser.email,
+      nextDueDate: nextDate
+    };
+    appData.history.unshift({
+      id: Date.now().toString(),
+      taskName: task.name,
+      area: task.area,
+      doneDate: todayStr,
+      doneBy: currentUser.displayName || currentUser.email,
+      nextDueDate: nextDate
+    });
+    await saveSharedData();
+    showToast(`「${task.name}」完了！次回は ${formatDisplayDate(nextDate)}`);
+  };
+
+  window.editTask = function(taskId) {
+    const task = appData.tasks.find((t) => t.id === taskId);
+    if (!task) return;
+    document.getElementById("editTaskId").value = task.id;
+    document.getElementById("taskName").value = task.name;
+    document.getElementById("taskArea").value = task.area;
+    document.getElementById("taskFreq").value = task.freq;
+    document.getElementById("taskNextDate").value = task.nextDueDate;
+    document.getElementById("taskSaturdayRule").checked = !!task.saturdayRule;
+    document.getElementById("formTitle").textContent = "✏️ タスクを編集";
+    document.getElementById("saveTaskBtn").textContent = "変更を保存する";
+    document.getElementById("cancelEditBtn").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
+
+  function resetForm() {
+    document.getElementById("taskForm").reset();
+    document.getElementById("editTaskId").value = "";
+    document.getElementById("taskSaturdayRule").checked = true;
+    document.getElementById("formTitle").textContent = "➕ 新しい掃除タスクを追加";
+    document.getElementById("saveTaskBtn").textContent = "この内容で保存する";
+    document.getElementById("cancelEditBtn").classList.add("hidden");
+  }
+
+  window.deleteTask = async function(taskId) {
+    const task = appData.tasks.find((t) => t.id === taskId);
+    if (!task) return;
+    if (!confirm(`「${task.name}」を削除しますか？`)) return;
+    appData.tasks = appData.tasks.filter((t) => t.id !== taskId);
+    await saveSharedData();
+    showToast("削除しました");
+  };
+
+  document.getElementById("taskForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const editId = document.getElementById("editTaskId").value;
+    const name = document.getElementById("taskName").value.trim();
+    const area = document.getElementById("taskArea").value;
+    const freq = document.getElementById("taskFreq").value;
+    const saturdayRule = document.getElementById("taskSaturdayRule").checked;
+    let nextDueDate = document.getElementById("taskNextDate").value;
+
+    if (!nextDueDate) {
+      const today = new Date();
+      nextDueDate = saturdayRule ? formatDateStr(snapToSaturday(today)) : formatDateStr(today);
+    }
+
+    if (editId) {
+      const idx = appData.tasks.findIndex((t) => t.id === editId);
+      if (idx !== -1) {
+        appData.tasks[idx] = { ...appData.tasks[idx], name, area, freq, saturdayRule, nextDueDate };
+      }
+      showToast("タスクを更新しました");
+    } else {
+      appData.tasks.push({
+        id: "t_" + Date.now(),
+        name, area, freq, saturdayRule, nextDueDate,
+        lastDoneDate: null, lastDoneBy: null
+      });
+      showToast("タスクを追加しました");
+    }
+    resetForm();
+    await saveSharedData();
+  });
+
+  document.getElementById("seedBtn").addEventListener("click", async () => {
+    if (appData.tasks.length > 0 && !confirm("現在のリストに定番のおそうじタスクを追加しますか？")) return;
+    const satStr = formatDateStr(snapToSaturday(new Date()));
+    const samples = [
+      { name: "お風呂の排水口・床洗い", area: "お風呂・洗面", freq: "weekly", saturdayRule: true },
+      { name: "トイレ便器・床ふき", area: "トイレ", freq: "weekly", saturdayRule: true },
+      { name: "洗面台・鏡のふき掃除", area: "お風呂・洗面", freq: "weekly", saturdayRule: true },
+      { name: "キッチン排水口・シンク磨き", area: "キッチン", freq: "weekly", saturdayRule: true },
+      { name: "リビング掃除機＆床ふき", area: "リビング・寝室", freq: "weekly", saturdayRule: true },
+      { name: "冷蔵庫・電子レンジ庫内ふき", area: "キッチン", freq: "monthly", saturdayRule: true },
+      { name: "洗濯槽クリーナー洗浄", area: "お風呂・洗面", freq: "monthly", saturdayRule: true },
+      { name: "エアコンフィルター掃除", area: "家電・その他", freq: "quarterly", saturdayRule: true }
+    ];
+    samples.forEach((s, i) => {
+      appData.tasks.push({
+        id: "seed_" + Date.now() + "_" + i,
+        name: s.name, area: s.area, freq: s.freq, saturdayRule: s.saturdayRule,
+        nextDueDate: satStr, lastDoneDate: null, lastDoneBy: null
+      });
+    });
+    await saveSharedData();
+    showToast("定番リストを追加しました！");
+  });
+
+  function renderAll() {
+    renderProgress();
+    renderSchedule();
+    renderHolidayList();
+    renderManageList();
+    renderHistory();
+  }
+
+  function renderProgress() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayStr = formatDateStr(today);
+    const dueThisWeek = appData.tasks.filter((t) => getTaskStatus(t).priority <= 2).length;
+    const sevenDaysAgo = new Date(today);
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+    const sevenDaysAgoStr = formatDateStr(sevenDaysAgo);
+    const doneThisWeek = appData.history.filter((h) => h.doneDate >= sevenDaysAgoStr && h.doneDate <= todayStr).length;
+    const total = dueThisWeek + doneThisWeek;
+    const pct = total === 0 ? 0 : Math.round((doneThisWeek / total) * 100);
+    document.getElementById("progressText").textContent = `直近7日の達成: ${doneThisWeek} / ${total} 件`;
+    document.getElementById("progressPercent").textContent = `${pct}%`;
+    document.getElementById("progressFill").style.width = `${pct}%`;
+  }
+
+  function renderSchedule() {
+    const container = document.getElementById("scheduleList");
+    if (appData.tasks.length === 0) {
+      container.innerHTML = `<div class="empty-msg">まだ掃除リストがありません。<br>下の「リスト・追加」タブから登録するか、定番リストを追加してください。</div>`;
+      return;
+    }
+    const sorted = [...appData.tasks].sort((a, b) => a.nextDueDate.localeCompare(b.nextDueDate));
+    const targetTasks = sorted.filter((t) => getTaskStatus(t).priority <= 2);
+    if (targetTasks.length === 0) {
+      container.innerHTML = `<div class="empty-msg">🎉 今週の掃除予定はすべて完了しています！</div>`;
+      return;
+    }
+    container.innerHTML = targetTasks.map((task) => {
+      const st = getTaskStatus(task);
+      const statusBadgeClass =
+        st.code === "overdue" ? "status-overdue" :
+        st.code === "reserve" ? "status-reserve" :
+        st.code === "today" ? "status-today" : "";
+      return `
+        <div class="task-card ${st.code}">
+          <div class="task-info">
+            <div class="task-badges">
+              <span class="badge">${task.area}</span>
+              <span class="badge freq">${FREQ_LABELS[task.freq] || task.freq}</span>
+              ${task.saturdayRule ? `<span class="badge sat">土曜基本</span>` : ""}
+              <span class="badge ${statusBadgeClass}">${st.label}</span>
+            </div>
+            <div class="task-name">${escapeHtml(task.name)}</div>
+            <div class="task-meta">
+              予定日: <strong>${formatDisplayDate(task.nextDueDate)}</strong>
+              ${task.lastDoneDate ? ` / 前回: ${formatDisplayDate(task.lastDoneDate)} (${escapeHtml(task.lastDoneBy || "")})` : ""}
+            </div>
+          </div>
+          <div class="task-actions">
+            <button class="btn-done" onclick="completeTask('${task.id}')">完了！</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderHolidayList() {
+    const container = document.getElementById("holidayTaskList");
+    const filtered = activeHolidayPeriod === "all"
+      ? appData.holidayTasks
+      : appData.holidayTasks.filter((t) => (t.period || "other") === activeHolidayPeriod);
+
+    const doneCount = filtered.filter((t) => t.completed).length;
+    document.getElementById("holidaySummaryLabel").textContent = `${doneCount} / ${filtered.length} 完了`;
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="empty-msg">この区分に大型連休タスクはまだありません。<br>上のフォームから追加するか、定番リストを追加してみてください。</div>`;
+      return;
+    }
+
+    const sorted = [...filtered].sort((a, b) => Number(a.completed) - Number(b.completed));
+    container.innerHTML = sorted.map((task) => {
+      const periodLabel = HOLIDAY_PERIOD_LABELS[task.period] || "その他連休";
+      const statusBadge = task.completed
+        ? `<span class="badge status-today">完了済み</span>`
+        : `<span class="badge holiday">未完了</span>`;
+      return `
+        <div class="task-card holiday">
+          <div class="task-info">
+            <div class="task-badges">
+              <span class="badge holiday">${periodLabel}</span>
+              <span class="badge">${escapeHtml(task.area)}</span>
+              ${statusBadge}
+            </div>
+            <div class="task-name">${escapeHtml(task.name)}</div>
+            <div class="task-meta">
+              ${task.targetDate ? `目標日: <strong>${formatDisplayDate(task.targetDate)}</strong>` : "目標日: 未設定"}
+              ${task.lastDoneDate ? `<br>前回完了: ${formatDisplayDate(task.lastDoneDate)} (${escapeHtml(task.lastDoneBy || "")})` : ""}
+            </div>
+          </div>
+          <div class="task-actions">
+            ${
+              task.completed
+                ? `<button class="btn-sub" onclick="reopenHolidayTask('${task.id}')">未完了に戻す</button>`
+                : `<button class="btn-done holiday" onclick="completeHolidayTask('${task.id}')">完了！</button>`
+            }
+            <button class="btn-sub" onclick="editHolidayTask('${task.id}')">編集</button>
+            <button class="btn-sub btn-danger" onclick="deleteHolidayTask('${task.id}')">削除</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderManageList() {
+    const container = document.getElementById("allTaskList");
+    document.getElementById("totalCountLabel").textContent = `${appData.tasks.length}件`;
+    if (appData.tasks.length === 0) {
+      container.innerHTML = `<div class="empty-msg">登録済みのタスクはありません。</div>`;
+      return;
+    }
+    const sorted = [...appData.tasks].sort((a, b) => a.nextDueDate.localeCompare(b.nextDueDate));
+    container.innerHTML = sorted.map((task) => `
+      <div class="task-card">
+        <div class="task-info">
+          <div class="task-badges">
+            <span class="badge">${task.area}</span>
+            <span class="badge freq">${FREQ_LABELS[task.freq] || task.freq}</span>
+            ${task.saturdayRule ? `<span class="badge sat">土曜基本</span>` : ""}
+          </div>
+          <div class="task-name">${escapeHtml(task.name)}</div>
+          <div class="task-meta">
+            次回予定: ${formatDisplayDate(task.nextDueDate)}
+            ${task.lastDoneDate ? `<br>前回完了: ${formatDisplayDate(task.lastDoneDate)}` : ""}
+          </div>
+        </div>
+        <div class="task-actions">
+          <button class="btn-done" onclick="completeTask('${task.id}')">完了！</button>
+          <button class="btn-sub" onclick="editTask('${task.id}')">編集</button>
+          <button class="btn-sub btn-danger" onclick="deleteTask('${task.id}')">削除</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderHistory() {
+    const container = document.getElementById("historyList");
+    if (appData.history.length === 0) {
+      container.innerHTML = `<div class="empty-msg">まだ完了履歴がありません。</div>`;
+      return;
+    }
+    container.innerHTML = appData.history.map((item) => `
+      <div class="history-item">
+        <div>
+          <div style="font-weight:700;">${escapeHtml(item.taskName)} <span class="badge" style="margin-left:4px;">${escapeHtml(item.area)}</span></div>
+          <div style="color:var(--muted); font-size:0.78rem; margin-top:3px;">
+            完了日: ${formatDisplayDate(item.doneDate)} / 担当: ${escapeHtml(item.doneBy || "不明")}
+          </div>
+        </div>
+        <div style="font-size:0.76rem; color:var(--primary); font-weight:700; text-align:right;">
+          次回設定<br>${formatDisplayDate(item.nextDueDate)}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return str
+　　　.replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+</script>
+</body>
+</html>
